@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+i<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -123,13 +123,26 @@ function selectSection(id){
  $("sectionHint").textContent=`Koleksi Firestore: ${currentSection.id}`;
  loadRecords();
 }
-async function verifyAdmin(user){
- const snap=await db.collection("users").doc(user.uid).get();
- if(!snap.exists) throw new Error("Profil admin tidak ditemukan. Pastikan dokumen users menggunakan UID akun Authentication yang sama.");
- const profile=snap.data();
- if(profile.role!=="super_admin" || profile.status!=="aktif") throw new Error("Akun belum memiliki role super_admin dan status aktif.");
- return profile;
-}
+ async function verifyAdmin(user){
+  const snap = await db.collection("users").doc(user.uid).get();
+
+  if(!snap.exists){
+    throw new Error("Profil admin tidak ditemukan. UID: " + user.uid);
+  }
+
+  const profile = snap.data() || {};
+  const role = String(profile.role || "").trim();
+  const status = String(profile.status || "").trim();
+
+  if(role !== "super_admin" || status !== "aktif"){
+    throw new Error(
+      "Pemeriksaan gagal: role=[" + role +
+      "] status=[" + status + "]"
+    );
+  }
+
+  return profile;
+ }
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault(); $("loginMessage").innerHTML="";
  const email=$("email").value.trim(), password=$("password").value;
