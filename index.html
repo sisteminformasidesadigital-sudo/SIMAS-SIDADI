@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075c43">
+<title>SIMAS SIDADI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f6f3;color:#19352b}
+header{background:#075c43;color:white;padding:25px 20px;border-radius:0 0 25px 25px}
+header h1{margin:0;font-size:25px}
+header p{margin:8px 0 0;font-size:13px}
+.container{padding:18px;max-width:700px;margin:auto}
+.welcome{background:white;padding:18px;border-radius:15px;margin-bottom:18px}
+.welcome h2{margin:0 0 8px;color:#075c43}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:white;padding:18px;border-radius:14px}
+.stat strong{display:block;font-size:23px;color:#087653;margin-top:8px}
+h3{color:#075c43}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{background:white;padding:18px 12px;border-radius:14px;text-align:center;cursor:pointer}
+.item span{font-size:27px;display:block;margin-bottom:9px}
+.item b{font-size:13px}
+.item:active{background:#dcefe5}
+.notice{background:#e1f1e8;padding:15px;border-radius:12px;font-size:13px}
+footer{text-align:center;padding:25px;color:#718078;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🕌 SIMAS SIDADI</h1>
+<p>Sistem Informasi Manajemen Masjid Digital</p>
+<p>Indonesia • PT SIDADI</p>
+</header>
+
+<div class="container">
+<div class="welcome">
+<h2>Assalamu'alaikum</h2>
+<p>Selamat datang di SIMAS SIDADI.</p>
+<p>Satu platform digital untuk manajemen masjid Indonesia.</p>
+</div>
+
+<h3>Dashboard Nasional</h3>
+<div class="stats">
+<div class="stat">🕌 Masjid<strong>0</strong></div>
+<div class="stat">👥 Jamaah<strong>0</strong></div>
+<div class="stat">📋 Kegiatan<strong>0</strong></div>
+<div class="stat">🤲 Bantuan<strong>0</strong></div>
+</div>
+
+<h3>Menu Utama</h3>
+<div class="menu">
+<div class="item" onclick="info('Data Masjid')"><span>🕌</span><b>Data Masjid</b></div>
+<div class="item" onclick="info('Data Jamaah')"><span>👥</span><b>Data Jamaah</b></div>
+<div class="item" onclick="info('Jadwal Salat')"><span>🕋</span><b>Jadwal Salat</b></div>
+<div class="item" onclick="info('Pengurus Masjid')"><span>🤝</span><b>Pengurus Masjid</b></div>
+<div class="item" onclick="info('Keuangan Masjid')"><span>💰</span><b>Keuangan Masjid</b></div>
+<div class="item" onclick="info('Infak dan Sedekah')"><span>🤲</span><b>Infak & Sedekah</b></div>
+<div class="item" onclick="info('Bantuan Online')"><span>❤️</span><b>Bantuan Online</b></div>
+<div class="item" onclick="info('Kegiatan Masjid')"><span>📅</span><b>Kegiatan Masjid</b></div>
+<div class="item" onclick="info('Pengumuman')"><span>📢</span><b>Pengumuman</b></div>
+<div class="item" onclick="info('Laporan Masjid')"><span>📊</span><b>Laporan Masjid</b></div>
+</div>
+
+<h3>Informasi</h3>
+<div class="notice">
+<b>SIMAS SIDADI</b><br>
+Mewujudkan tata kelola masjid yang modern, transparan dan digital di seluruh Indonesia.
+</div>
+</div>
+
+<footer>
+© 2026 SIMAS SIDADI<br>
+Dikembangkan oleh PT SISTEM INFORMASI DESA DIGITAL
+</footer>
+
+<script>
+function info(nama){
+alert("Menu "+nama+" akan dikembangkan pada tahap berikutnya.");
+}
+</script>
+</body>
+</html>
