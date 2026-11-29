@@ -184,10 +184,24 @@ function showApp(user){
  renderMenu(); selectSection("masjid"); refreshCounts();
 }
 $("logoutBtn").addEventListener("click",()=>auth.signOut());
-auth.onAuthStateChanged(async user=>{
- if(!user)return;
- try{await verifyAdmin(user);showApp(user);}catch(e){await auth.signOut();showMessage("loginMessage",friendlyError(e));}
+
+auth.onAuthStateChanged(async (user) => {
+  if (!user) {
+    $("loginSection").classList.remove("hidden");
+    $("appSection").classList.add("hidden");
+    return;
+  }
+
+  try {
+    await verifyAdmin(user);
+    showApp(user);
+  } catch (err) {
+    $("loginMessage").textContent =
+      "LOGIN GAGAL: " + friendlyError(err);
+    await auth.signOut();
+  }
 });
+
 async function loadRecords(){
  $("records").innerHTML='<p class="muted">Memuat data…</p>'; $("dataMessage").innerHTML="";
  try{
