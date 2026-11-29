@@ -144,7 +144,8 @@ function selectSection(id){
   return profile;
  }
 $("loginForm").addEventListener("submit",async e=>{
- e.preventDefault(); $("loginMessage").innerHTML="";
+e.preventDefault();
+$("loginMessage").textContent="Tombol Masuk aktif; sedang memproses...";
  const email=$("email").value.trim(), password=$("password").value;
  try{
   const result=await auth.signInWithEmailAndPassword(email,password);
