@@ -132,9 +132,7 @@ function selectSection(id){
 
   const profile = snap.data() || {};
   const role = String(profile.role || "").trim();
-  const status = String(profile.status || "").trim();
-e.preventDefault();
-$("loginMessage").textContent="TOMBOL LOGIN BERFUNGSI";
+  const status = String(profile.status || "").trim()
   if(role !== "super_admin" || status !== "aktif"){
     throw new Error(
       "Pemeriksaan gagal: role=[" + role +
