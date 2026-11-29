@@ -1,4 +1,4 @@
-i<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -131,29 +131,43 @@ function selectSection(id){
   }
 
   const profile = snap.data() || {};
-  const role = String(profile.role || "").trim();
-  const status = String(profile.status || "").trim()
-  if(role !== "super_admin" || status !== "aktif"){
-    throw new Error(
-      "Pemeriksaan gagal: role=[" + role +
-      "] status=[" + status + "]"
-    );
-  }
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
 
-  return profile;
- }
-$("loginForm").addEventListener("submit",async e=>{
-e.preventDefault();
-$("loginMessage").textContent="Tombol Masuk aktif; sedang memproses...";
- const email=$("email").value.trim(), password=$("password").value;
- try{
-  const result=await auth.signInWithEmailAndPassword(email,password);
-  await verifyAdmin(result.user);
-  showApp(result.user);
- }catch(err){
-  if(auth.currentUser){try{await auth.signOut();}catch(e){}}
-  showMessage("loginMessage",friendlyError(err));
- }
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  $("loginMessage").textContent =
+    "Tahap 1: Menghubungi Firebase Authentication...";
+
+  const batasWaktu = (promise, pesan) =>
+    Promise.race([
+      promise,
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error(pesan)), 15000)
+      )
+    ]);
+
+  try {
+    const result = await batasWaktu(
+      auth.signInWithEmailAndPassword(email, password),
+      "WAKTU HABIS: Authentication tidak merespons."
+    );
+
+    $("loginMessage").textContent =
+      "Tahap 2: Memeriksa profil Firestore...";
+
+    await batasWaktu(
+      verifyAdmin(result.user),
+      "WAKTU HABIS: Firestore tidak merespons."
+    );
+
+    showApp(result.user);
+
+  } catch (err) {
+    $("loginMessage").textContent =
+      "LOGIN GAGAL: " + friendlyError(err);
+  }
 });
 function friendlyError(err){
  const code=err.code||"";
