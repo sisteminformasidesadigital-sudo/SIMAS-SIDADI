@@ -123,52 +123,61 @@ function selectSection(id){
  $("sectionHint").textContent=`Koleksi Firestore: ${currentSection.id}`;
  loadRecords();
 }
- async function verifyAdmin(user){
-  const snap = await db.collection("users").doc(user.uid).get();
+
+async function verifyAdmin(user){
+  const snap = await db.collection("users")
+    .doc(user.uid).get();
 
   if(!snap.exists){
-    throw new Error("Profil admin tidak ditemukan. UID: " + user.uid);
+    throw new Error("Profil admin tidak ditemukan di Firestore.");
   }
 
   const profile = snap.data() || {};
-$("loginForm").addEventListener("submit", async e => {
+
+  if(profile.role !== "super_admin" ||
+     profile.status !== "aktif"){
+    throw new Error("Akun bukan super_admin aktif.");
+  }
+
+  return profile;
+}
+
+$("loginForm").addEventListener("submit", async (e)=>{
   e.preventDefault();
 
   const email = $("email").value.trim();
   const password = $("password").value;
 
-  $("loginMessage").textContent =
-    "Tahap 1: Menghubungi Firebase Authentication...";
-
-  const batasWaktu = (promise, pesan) =>
-    Promise.race([
-      promise,
-      new Promise((_, reject) =>
-        setTimeout(() => reject(new Error(pesan)), 15000)
-      )
-    ]);
-
-  try {
-    const result = await batasWaktu(
-      auth.signInWithEmailAndPassword(email, password),
-      "WAKTU HABIS: Authentication tidak merespons."
-    );
-
+  if(!email || !password){
     $("loginMessage").textContent =
-      "Tahap 2: Memeriksa profil Firestore...";
-
-    await batasWaktu(
-      verifyAdmin(result.user),
-      "WAKTU HABIS: Firestore tidak merespons."
-    );
-
-    showApp(result.user);
-
-  } catch (err) {
-    $("loginMessage").textContent =
-      "LOGIN GAGAL: " + friendlyError(err);
+      "Email dan password wajib diisi.";
+    return;
   }
-});
+
+  $("loginMessage").textContent =
+    "Sedang menghubungkan ke Firebase...";
+
+try {
+  const result =
+    await auth.signInWithEmailAndPassword(email, password);
+
+  $("loginMessage").textContent =
+    "Login berhasil. Memeriksa akses administrator...";
+
+  await verifyAdmin(result.user);
+
+  showApp(result.user);
+
+} catch(err) {
+  $("loginMessage").textContent =
+    "LOGIN GAGAL: " + friendlyError(err);
+
+  if(auth.currentUser) {
+    await auth.signOut();
+  }
+ }
+ 
+ 
 function friendlyError(err){
  const code=err.code||"";
  if(code.includes("auth/invalid-credential")||code.includes("auth/wrong-password")) return "Email atau password salah.";
