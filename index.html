@@ -1,260 +1,62 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#075c43">
-<title>SIMAS-SIDADI | Sistem Informasi Masjid</title>
-<style>
-:root{--green:#075c43;--green2:#0b7657;--bg:#f3f6f5;--ink:#17231f;--muted:#68756f;--line:#dce5e0;--white:#fff;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
-header{background:var(--green);color:white;padding:18px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-header h1{font-size:21px;margin:0}header p{font-size:12px;margin:5px 0 0;opacity:.9}
-button{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}
-.primary{background:var(--green);color:white}.light{background:#e7f1ed;color:var(--green)}.danger{background:#fff0ef;color:var(--red)}
-.wrap{max-width:980px;margin:auto;padding:16px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #14251b0a}
-.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:12px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #cbd7d1;border-radius:9px;font:inherit;margin:6px 0 12px;background:white}
-label{font-size:13px;font-weight:700}h2{margin:0 0 12px;font-size:20px}h3{font-size:17px;margin:20px 0 10px}
-.login{max-width:430px;margin:8vh auto}.login .brand{font-size:27px;font-weight:800;color:var(--green);margin-bottom:5px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.stat{background:#f7faf8;border:1px solid var(--line);padding:14px;border-radius:12px}.stat b{display:block;font-size:25px;color:var(--green);margin-top:7px}
-.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.menu button{background:white;border:1px solid var(--line);color:var(--ink);text-align:left;padding:14px;min-height:58px}
-.menu button.active{background:#e6f2ed;border-color:var(--green);color:var(--green)}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
-.item-title{font-weight:700}.actions{display:flex;gap:7px;margin-top:8px}
-.notice{background:#fff8e6;border:1px solid #f2dfaa;padding:12px;border-radius:10px;font-size:13px;line-height:1.5}
-.error{background:#fff0ef;color:var(--red);padding:10px;border-radius:9px;margin:10px 0;font-size:13px}
-.success{background:#e8f6ee;color:#17643d;padding:10px;border-radius:9px;margin:10px 0;font-size:13px}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
-@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.menu{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style>
-</head>
-<body>
-<header>
- <div><h1>🕌 SIMAS-SIDADI</h1><p>Sistem Informasi Manajemen Masjid</p></div>
- <button id="logoutBtn" class="light hidden">Keluar</button>
-</header>
-
-<main class="wrap">
-<section id="loginSection" class="panel login">
- <div class="brand">SIMAS-SIDADI</div>
- <p class="muted">Masuk sebagai administrator</p>
- <form id="loginForm" onsubmit="event.preventDefault();">
-  <label>Email Admin</label><input id="email" type="email" autocomplete="username" required placeholder="email admin">
-  <label>Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Password">
-  <button class="primary" type="submit" style="width:100%">Masuk</button>
- </form>
- <div id="loginMessage"></div>
- <p class="small muted">Akses hanya untuk akun yang terdaftar dan memiliki status aktif sebagai super_admin.</p>
-</section>
-
-<section id="appSection" class="hidden">
- <div class="panel">
-  <div class="toolbar"><div><h2 id="welcome">Dashboard Nasional</h2><div class="muted small" id="adminEmail"></div></div><span class="small muted">SIMAS-SIDADI</span></div>
-  <div class="grid" style="margin-top:16px">
-   <div class="stat">🕌 Masjid<b id="countMasjid">0</b></div>
-   <div class="stat">👥 Jamaah<b id="countJamaah">0</b></div>
-   <div class="stat">📅 Kegiatan<b id="countKegiatan">0</b></div>
-   <div class="stat">💰 Keuangan<b id="countKeuangan">0</b></div>
-  </div>
- </div>
-
- <div class="panel">
-  <h2>Menu Utama</h2>
-  <div class="menu" id="menu"></div>
- </div>
-
- <div class="panel" id="dataPanel">
-  <div class="toolbar"><div><h2 id="sectionTitle">Data Masjid</h2><div class="muted small" id="sectionHint">Data tersimpan di Cloud Firestore</div></div><button class="primary" id="addBtn">+ Tambah Data</button></div>
-  <div id="dataMessage"></div>
-  <div id="records"><p class="muted">Memuat data…</p></div>
- </div>
- <div class="notice">Catatan: gunakan data yang benar dan jangan masukkan password ke dalam data masjid. Akses database diatur melalui Firebase Authentication dan Firestore Rules.</div>
-</section>
-</main>
-<footer>© 2026 PT SISTEM INFORMASI DESA DIGITAL (SIDADI)</footer>
-
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyDR5kWS0WZQ24I5sQ2stnZkyXT3KRAaUSU",
-  authDomain: "simas-sidadi.firebaseapp.com",
-  projectId: "simas-sidadi",
-  storageBucket: "simas-sidadi.firebasestorage.app",
-  messagingSenderId: "83587649979",
-  appId: "1:83587649979:web:610f582879dfac9ee2f49e"
-};
-
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-
-const sections = [
- {id:"masjid",name:"Data Masjid",icon:"🕌",fields:["nama","alamat","nagari_desa","kecamatan","kabupaten","provinsi","nama_ketua","telepon"]},
- {id:"jamaah",name:"Data Jamaah",icon:"👥",fields:["nama","alamat","telepon","keterangan"]},
- {id:"jadwal",name:"Jadwal Salat",icon:"🕋",fields:["nama_masjid","tanggal","subuh","dzuhur","ashar","maghrib","isya"]},
- {id:"pengurus",name:"Pengurus Masjid",icon:"🤝",fields:["nama","jabatan","nama_masjid","telepon"]},
- {id:"keuangan",name:"Keuangan",icon:"💰",fields:["tanggal","jenis","uraian","jumlah","keterangan"]},
- {id:"infak",name:"Infak dan Sedekah",icon:"🤲",fields:["tanggal","nama_masjid","nama_donatur","jumlah","keterangan"]},
- {id:"bantuan",name:"Bantuan",icon:"🎁",fields:["tanggal","penerima","jenis_bantuan","jumlah","keterangan"]},
- {id:"kegiatan",name:"Kegiatan",icon:"📅",fields:["tanggal","nama_kegiatan","nama_masjid","penanggung_jawab","keterangan"]},
- {id:"laporan",name:"Laporan",icon:"📄",fields:["tanggal","judul","jenis_laporan","keterangan"]}
-];
-let currentSection = sections[0];
-let currentUser = null;
-let recordsCache = [];
-
-const $ = id => document.getElementById(id);
-function showMessage(target,text,type="error"){ $(target).innerHTML = `<div class="${type}">${escapeHtml(text)}</div>`; }
-function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function pretty(field){return field.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());}
-function renderMenu(){
- $("menu").innerHTML = sections.map(s=>`<button data-id="${s.id}" class="${s.id===currentSection.id?"active":""}">${s.icon} ${s.name}</button>`).join("");
- document.querySelectorAll("#menu button").forEach(b=>b.addEventListener("click",()=>selectSection(b.dataset.id)));
-}
-function selectSection(id){
- currentSection=sections.find(s=>s.id===id)||sections[0];
- renderMenu(); $("sectionTitle").textContent=currentSection.name;
- $("sectionHint").textContent=`Koleksi Firestore: ${currentSection.id}`;
- loadRecords();
-}
-
-async function verifyAdmin(user){
-  const snap = await db.collection("users")
-    .doc(user.uid).get();
-
-  if(!snap.exists){
-    throw new Error("Profil admin tidak ditemukan di Firestore.");
-  }
-
-  const profile = snap.data() || {};
-
-  if(profile.role !== "super_admin" ||
-     profile.status !== "aktif"){
-    throw new Error("Akun bukan super_admin aktif.");
-  }
-
-  return profile;
-}
-
-$("loginForm").addEventListener("submit", async (e)=>{
-  e.preventDefault();
-
-  const email = $("email").value.trim();
-  const password = $("password").value;
-
-  if(!email || !password){
-    $("loginMessage").textContent =
-      "Email dan password wajib diisi.";
-    return;
-  }
-
-  $("loginMessage").textContent =
-    "Sedang menghubungkan ke Firebase...";
-
-try {
-  const result =
-    await auth.signInWithEmailAndPassword(email, password);
-
-  $("loginMessage").textContent =
-    "Login berhasil. Memeriksa akses administrator...";
-
-  await verifyAdmin(result.user);
-
-  showApp(result.user);
-
-} catch(err) {
-  $("loginMessage").textContent =
-    "LOGIN GAGAL: " + friendlyError(err);
-
-  if(auth.currentUser) {
-    await auth.signOut();
-  }
- }
-}); 
- 
-function friendlyError(err){
- const code=err.code||"";
- if(code.includes("auth/invalid-credential")||code.includes("auth/wrong-password")) return "Email atau password salah.";
- if(code.includes("auth/user-not-found")) return "Akun belum terdaftar di Firebase Authentication.";
- if(code.includes("auth/too-many-requests")) return "Terlalu banyak percobaan. Coba lagi beberapa saat.";
- if(code.includes("permission-denied")) return "Akses Firestore ditolak. Periksa Firestore Rules dan UID admin.";
- return err.message||"Terjadi kesalahan.";
-}
-function showApp(user){
- currentUser=user;
- $("loginSection").classList.add("hidden"); $("appSection").classList.remove("hidden");
- $("logoutBtn").classList.remove("hidden"); $("adminEmail").textContent=user.email||"Administrator";
- renderMenu(); selectSection("masjid"); refreshCounts();
-}
-$("logoutBtn").addEventListener("click",()=>auth.signOut());
-
-auth.onAuthStateChanged(async (user) => {
-  if (!user) {
-    $("loginSection").classList.remove("hidden");
-    $("appSection").classList.add("hidden");
-    return;
-  }
-
-  try {
-    await verifyAdmin(user);
-    showApp(user);
-  } catch (err) {
-    $("loginMessage").textContent =
-      "LOGIN GAGAL: " + friendlyError(err);
-    await auth.signOut();
-  }
-});
 
 async function loadRecords(){
- $("records").innerHTML='<p class="muted">Memuat data…</p>'; $("dataMessage").innerHTML="";
+ $("records").innerHTML='<p class="muted">Memuat data…</p>';
+ $("dataMessage").innerHTML="";
  try{
   const snap=await db.collection(currentSection.id).limit(100).get();
   recordsCache=snap.docs.map(d=>({id:d.id,...d.data()}));
-  if(!recordsCache.length){$("records").innerHTML='<p class="muted">Belum ada data. Tekan “Tambah Data” untuk mulai mengisi.</p>';return;}
-  $("records").innerHTML=recordsCache.map(r=>{
-   const title=r.nama||r.nama_masjid||r.nama_kegiatan||r.judul||r.penerima||r.uraian||r.jenis||"Data";
-   const details=currentSection.fields.filter(f=>r[f]!==undefined && String(r[f])!==String(title)).slice(0,4).map(f=>`<div class="small muted">${escapeHtml(pretty(f))}: ${escapeHtml(r[f])}</div>`).join("");
-   return `<div class="item"><div class="item-title">${escapeHtml(title)}</div>${details}<div class="actions"><button class="light" data-edit="${r.id}">Ubah</button><button class="danger" data-delete="${r.id}">Hapus</button></div></div>`;
-  }).join("");
-  document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editRecord(b.dataset.edit)));
-  document.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteRecord(b.dataset.delete)));
- }catch(err){$("records").innerHTML="";showMessage("dataMessage","Gagal membaca data: "+friendlyError(err));}
-}
-async function refreshCounts(){
- const ids=["masjid","jamaah","kegiatan","keuangan"];
- for(const id of ids){try{const snap=await db.collection(id).get();$("count"+id[0].toUpperCase()+id.slice(1)).textContent=snap.size;}catch(e){$("count"+id[0].toUpperCase()+id.slice(1)).textContent="—";}}
-}
-async function editRecord(id){
- const record=recordsCache.find(r=>r.id===id); if(!record)return;
- await openRecordForm(record);
-}
-async function addRecord(){await openRecordForm(null);}
-$("addBtn").addEventListener("click",addRecord);
-async function openRecordForm(record){
- const values={};
- for(const field of currentSection.fields){
-  const value=prompt(pretty(field)+(record?" (ubah nilai):":" :"),record?.[field]??"");
-  if(value===null)return;
-  values[field]=value.trim();
+
+  if(!recordsCache.length){
+   $("records").innerHTML='<p class="muted">Belum ada data.</p>';
+   return;
+  }
+
+  const isMasjid=currentSection.id==="masjid";
+  $("records").innerHTML=
+   (isMasjid?'<input id="cariMasjid" placeholder="Cari kode atau nama masjid...">': '')+
+   '<div id="daftarRecords"></div>';
+
+  function tampilkanRecords(){
+   const q=isMasjid?($("cariMasjid").value||"").toLowerCase():"";
+   const hasil=recordsCache.filter(r=>
+    !q ||
+    String(r.kode_masjid||"").toLowerCase().includes(q) ||
+    String(r.nama||"").toLowerCase().includes(q)
+   );
+
+   $("daftarRecords").innerHTML=hasil.map(r=>{
+    const title=r.nama||r.nama_masjid||r.nama_kegiatan||r.judul||"Data";
+    const kode=isMasjid?
+     '<div style="color:#075c43;font-weight:bold">'+
+     escapeHtml(r.kode_masjid||"Kode belum dibuat")+'</div>':"";
+    const details=currentSection.fields
+     .filter(f=>r[f]!==undefined && String(r[f])!==String(title))
+     .slice(0,4)
+     .map(f=>'<div class="small muted">'+
+      escapeHtml(pretty(f))+': '+escapeHtml(r[f])+'</div>').join("");
+
+    return '<div class="item">'+kode+
+     '<div class="item-title">'+escapeHtml(title)+'</div>'+
+     details+
+     '<div class="actions">'+
+     '<button class="light" data-edit="'+r.id+'">Ubah</button>'+
+     '<button class="danger" data-delete="'+r.id+'">Hapus</button>'+
+     '</div></div>';
+   }).join("")||'<p class="muted">Data tidak ditemukan.</p>';
+
+   document.querySelectorAll("[data-edit]").forEach(b=>
+    b.addEventListener("click",()=>editRecord(b.dataset.edit)));
+   document.querySelectorAll("[data-delete]").forEach(b=>
+    b.addEventListener("click",()=>deleteRecord(b.dataset.delete)));
+  }
+
+  tampilkanRecords();
+  if(isMasjid){
+   $("cariMasjid").addEventListener("input",tampilkanRecords);
+  }
+
+ }catch(err){
+  $("records").innerHTML="";
+  showMessage("dataMessage","Gagal membaca data: "+friendlyError(err));
  }
- values.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
- try{
-  if(record) await db.collection(currentSection.id).doc(record.id).update(values);
-  else {values.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection(currentSection.id).add(values);}
-  showMessage("dataMessage","Data berhasil disimpan.","success"); await loadRecords(); await refreshCounts();
- }catch(err){showMessage("dataMessage","Gagal menyimpan: "+friendlyError(err));}
 }
-async function deleteRecord(id){
- if(!confirm("Hapus data ini? Tindakan ini tidak dapat dibatalkan."))return;
- try{await db.collection(currentSection.id).doc(id).delete();showMessage("dataMessage","Data berhasil dihapus.","success");await loadRecords();await refreshCounts();}
- catch(err){showMessage("dataMessage","Gagal menghapus: "+friendlyError(err));}
-}
-</script>
-</body>
-</html>
