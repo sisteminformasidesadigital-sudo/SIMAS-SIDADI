@@ -42,7 +42,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
 <section id="loginSection" class="panel login">
  <div class="brand">SIMAS-SIDADI</div>
  <p class="muted">Masuk sebagai administrator</p>
- <form id="loginForm">
+ <form id="loginForm" onsubmit="event.preventDefault();">
   <label>Email Admin</label><input id="email" type="email" autocomplete="username" required placeholder="email admin">
   <label>Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Password">
   <button class="primary" type="submit" style="width:100%">Masuk</button>
