@@ -81,7 +81,7 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 const sections = [
- {id:"masjid",name:"Data Masjid",icon:"🕌",fields:["nama","alamat","nagari_desa","kecamatan","kabupaten","provinsi","nama_ketua","telepon"]},
+ {id:"masjid",name:"Data Masjid",icon:"🕌",fields:["kode_masjid","nama","alamat","nagari_desa","kecamatan","kabupaten","provinsi","nama_ketua","telepon"]},
  {id:"jamaah",name:"Data Jamaah",icon:"👥",fields:["nama","alamat","telepon","keterangan"]},
  {id:"jadwal",name:"Jadwal Salat",icon:"🕋",fields:["nama_masjid","tanggal","subuh","dzuhur","ashar","maghrib","isya"]},
  {id:"pengurus",name:"Pengurus Masjid",icon:"🤝",fields:["nama","jabatan","nama_masjid","telepon"]},
@@ -170,9 +170,23 @@ async function refreshCounts(){
 async function editRecord(id){const record=recordsCache.find(r=>r.id===id);if(record)await openRecordForm(record);}
 async function addRecord(){await openRecordForm(null);}
 $("addBtn").addEventListener("click",addRecord);
+async function generateMosqueCode(){
+ const counterRef=db.collection("system_counters").doc("mosque_13_12");
+ return db.runTransaction(async tx=>{
+  const snap=await tx.get(counterRef);
+  const next=(snap.exists?Number(snap.data().lastNumber||0):0)+1;
+  tx.set(counterRef,{regionCode:"13.12",regionName:"Pasaman Barat",lastNumber:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  return "SMS-13.12-"+String(next).padStart(4,"0");
+ });
+}
 async function openRecordForm(record){
  const values={};
  for(const field of currentSection.fields){
+  if(currentSection.id==="masjid" && field==="kode_masjid" && !record){
+   values[field]=await generateMosqueCode();
+   alert("Kode Masjid otomatis: "+values[field]);
+   continue;
+  }
   const value=prompt(pretty(field)+(record?" (ubah nilai):":" :"),record?.[field]??"");
   if(value===null)return;values[field]=value.trim();
  }
