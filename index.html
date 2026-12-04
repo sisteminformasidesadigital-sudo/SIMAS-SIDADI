@@ -6,9 +6,52 @@
 <style>
 :root{--g:#075c43;--g2:#0b7657;--bg:#f3f6f5;--ink:#17231f;--muted:#68756f;--line:#dce5e0;--red:#b42318}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}header{background:var(--g);color:white;padding:17px;display:flex;justify-content:space-between;align-items:center;gap:10px}header h1{font-size:21px;margin:0}header p{font-size:12px;margin:5px 0 0}.wrap{max-width:980px;margin:auto;padding:15px}.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;margin:13px 0;box-shadow:0 2px 8px #14251b0a}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:18px 0 8px}label{display:block;font-size:13px;font-weight:bold;margin-top:9px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd7d1;border-radius:9px;font:inherit;margin:6px 0 9px;background:white}button{border:0;border-radius:9px;padding:11px 14px;font-weight:bold;cursor:pointer}.primary{background:var(--g);color:white}.light{background:#e7f1ed;color:var(--g)}.danger{background:#fff0ef;color:var(--red)}.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.notice{background:#fff8e6;border:1px solid #f2dfaa;padding:12px;border-radius:10px;font-size:13px;line-height:1.5}.success{background:#e8f6ee;color:#17643d;padding:10px;border-radius:9px;margin:10px 0;font-size:13px}.error{background:#fff0ef;color:var(--red);padding:10px;border-radius:9px;margin:10px 0;font-size:13px}.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.menu button{background:white;border:1px solid var(--line);text-align:left}.menu button.active{background:#e6f2ed;border-color:var(--g);color:var(--g)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}.item{padding:12px 0;border-bottom:1px solid var(--line)}.actions{display:flex;gap:7px;margin-top:8px}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}@media(min-width:65
 0px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  /* DESAIN DASHBOARD SUPER ADMIN */
+#appSection {
+  padding-top: 20px;
+}
+
+#appSection .panel {
+  border-radius: 20px;
+  padding: 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 5px 18px rgba(0,0,0,.06);
+}
+
+#appSection .grid {
+  gap: 14px;
+}
+
+#appSection .menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#appSection .menu button {
+  min-height: 66px;
+  border-radius: 15px;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+  box-shadow: 0 2px 7px rgba(0,0,0,.04);
+}
+
+#appSection .menu button.active {
+  background: #e4f3ed;
+  border-color: #075c43;
+  color: #075c43;
+}
+
+@media(max-width:480px) {
+  #appSection .menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 </style></head><body>
 <header><div><h1>🕌 SIMAS-SIDADI</h1><p>Sistem Informasi Manajemen Masjid · Registrasi Nasional</p></div><button id="logoutBtn" class="light hidden">Keluar</button></header>
-<section class="panel"><h2>Registrasi Masjid Nasional</h2><p class="muted small">Formulir pendaftaran masjid dari seluruh provinsi di Indonesia. Data akan berstatus menunggu verifikasi administrator.</p>
+  <section id="registrationPanel" class="panel"><h2>Registrasi Masjid Nasional</h2><p class="muted small">Formulir pendaftaran masjid dari seluruh provinsi di Indonesia. Data akan berstatus menunggu verifikasi administrator.</p>
 <form id="registrationForm">
 <h3>Identitas Masjid</h3><label>Nama Masjid *</label><input id="nama" required maxlength="150" placeholder="Nama resmi masjid">
 <label>Alamat lengkap *</label><textarea id="alamat" required maxlength="500" rows="2" placeholder="Jalan, nomor, RT/RW, dan patokan"></textarea>
