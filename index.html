@@ -8,7 +8,6 @@
 0px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body>
 <header><div><h1>🕌 SIMAS-SIDADI</h1><p>Sistem Informasi Manajemen Masjid · Registrasi Nasional</p></div><button id="logoutBtn" class="light hidden">Keluar</button></header>
-<main class="wrap">
 <section class="panel"><h2>Registrasi Masjid Nasional</h2><p class="muted small">Formulir pendaftaran masjid dari seluruh provinsi di Indonesia. Data akan berstatus menunggu verifikasi administrator.</p>
 <form id="registrationForm">
 <h3>Identitas Masjid</h3><label>Nama Masjid *</label><input id="nama" required maxlength="150" placeholder="Nama resmi masjid">
@@ -22,7 +21,7 @@
 <label>Email pengurus (opsional)</label><input id="email_pengurus" type="email" maxlength="120" placeholder="nama@email.com">
 <button class="primary" type="submit" id="submitRegistration">Kirim Registrasi Masjid</button><div id="registrationMessage" aria-live="polite"></div>
 </form></section>
-<section class="panel"><h2>Administrator SIMAS</h2><p class="muted small">Khusus administrator terdaftar. Gunakan akun resmi yang telah diberi peran super_admin aktif.</p>
+<section id="loginPanel" class="panel"><h2>Administrator SIMAS</h2><p class="muted small">Khusus administrator terdaftar. Gunakan akun resmi yang telah diberi peran super_admin aktif.</p>
 <form id="loginForm"><label>Email Admin</label><input id="email" type="email" autocomplete="username" required><label>Password</label><input id="password" type="password" autocomplete="current-password" required><button class="primary" type="submit">Masuk Administrator</button></form><div id="loginMessage"></div></section>
 <section id="appSection" class="hidden"><div class="panel"><h2>Dashboard Administrator</h2><div class="muted small" id="adminEmail"></div><div class="grid"><div class="notice">Registrasi menunggu: <b id="pendingCount">—</b></div><div class="notice">Masjid terdaftar: <b id="masjidCount">—</b></div></div></div>
 <div class="panel"><h2>Menu Utama</h2><div class="menu" id="menu"></div></div><div class="panel"><div class="toolbar"><h2 id="sectionTitle">Registrasi Masuk</h2><button class="light" id="refreshBtn">Muat ulang</button></div><div id="adminMessage"></div><div id="records">Memuat...</div></div></section>
