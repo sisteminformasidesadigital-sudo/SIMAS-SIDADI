@@ -14,12 +14,28 @@
 <h3>Identitas Masjid</h3><label>Nama Masjid *</label><input id="nama" required maxlength="150"><label>Alamat lengkap *</label><textarea id="alamat" required maxlength="500"></textarea>
 <h3>Wilayah</h3><label>Provinsi *</label><select id="provinsi" required><option value="">Memuat provinsi...</option></select><label>Kabupaten/Kota *</label><select id="kabupaten" required disabled><option value="">Pilih provinsi dahulu</option></select><label>Kecamatan *</label><select id="kecamatan" required disabled><option value="">Pilih kabupaten/kota dahulu</option></select><label>Desa/Kelurahan/Nagari *</label><select id="desa" required disabled><option value="">Pilih kecamatan dahulu</option></select>
 <h3>Kontak dan Penanggung Jawab</h3><label>Nama ketua/pengurus *</label><input id="nama_ketua" required maxlength="120"><label>Nomor telepon/WhatsApp *</label><input id="telepon" required maxlength="25"><label>Email pengurus (opsional)</label><input id="email_pengurus" type="email" maxlength="120"><button class="primary" id="submitRegistration">Kirim Registrasi Masjid</button><div id="registrationMessage"></div></form></section>
-<section id="loginPanel" class="panel"><h2>Login Administrator</h2><p class="muted small">Untuk Direktur dan Admin Masjid yang telah terdaftar.</p><form id="loginForm"><label>Email</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><button class="primary">Masuk</button></form><div id="loginMessage"></div></section>
+<section id="loginPanel" class="panel">
+<h2>Login SIMAS SIDADI</h2>
+<p class="muted small">Pilih jenis akun untuk melanjutkan.</p>
+<div>
+<button type="button" id="chooseSuper">Administrator</button>
+<button type="button" id="chooseMosque">Admin Masjid</button>
+</div>
+<p id="loginHint" class="small muted">Pilih jenis akun.</p>
+<form id="loginForm" class="hidden">
+<label>Email</label>
+<input id="email" type="email" required autocomplete="username">
+<label>Password</label>
+<input id="password" type="password" required autocomplete="current-password">
+<button class="primary">Masuk</button>
+</form>
+<div id="loginMessage"></div>
+</section>
 <section id="appSection" class="hidden"><div class="panel"><h2 id="dashboardTitle">Dashboard Administrator</h2><div id="adminEmail" class="small muted"></div><div id="adminStats" class="grid"><div class="notice">Registrasi menunggu: <b id="pendingCount">—</b></div><div class="notice">Masjid terdaftar: <b id="masjidCount">—</b></div></div></div><div class="panel" id="menuPanel"><h2>Menu Utama</h2><div class="menu" id="menu"></div></div><div class="panel" id="recordsPanel"><div class="toolbar"><h2 id="sectionTitle">Registrasi Masuk</h2><button class="light" id="refreshBtn">Muat ulang</button></div><div id="adminMessage"></div><div id="records">Memuat...</div></div></section>
 <div class="notice">Kode Masjid memakai gabungan kode wilayah berjenjang dan nomor urut per nagari/desa agar unik.</div></main><footer>© 2026 PT SISTEM INFORMASI DESA DIGITAL (SIDADI)</footer>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
-const firebaseConfig={apiKey:"AIzaSyDR5kWS0WZQ24I5sQ2stnZkyXT3KRAaUSU",authDomain:"simas-sidadi.firebaseapp.com",projectId:"simas-sidadi",storageBucket:"simas-sidadi.firebasestorage.app",messagingSenderId:"83587649979",appId:"1:83587649979:web:610f582879dfac9ee2f49e"};firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);let admin=null,profile=null,section="registrasi_masuk",cache=[];
+const firebaseConfig={apiKey:"AIzaSyDR5kWS0WZQ24I5sQ2stnZkyXT3KRAaUSU",authDomain:"simas-sidadi.firebaseapp.com",projectId:"simas-sidadi",storageBucket:"simas-sidadi.firebasestorage.app",messagingSenderId:"83587649979",appId:"1:83587649979:web:610f582879dfac9ee2f49e"};firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);let admin=null,profile=null,section="registrasi_masuk",cache=[],selectedRole=null;
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function msg(id,t,type="error"){if($(id))$(id).innerHTML=`<div class="${type}">${esc(t)}</div>`}
 const API="https://www.emsifa.com/api-wilayah-indonesia/v2";async function wilayah(path){const r=await fetch(API+path,{cache:"no-store"});if(!r.ok)throw Error("Layanan data wilayah gagal: "+r.status);const j=await r.json();if(!Array.isArray(j.data))throw Error("Format data wilayah tidak sesuai");return j.data.map(x=>({code:String(x.id||x.code),name:x.name}))}function fill(id,a,p){$(id).innerHTML=`<option value="">${p}</option>`+a.map(x=>`<option value="${esc(x.code)}" data-name="${esc(x.name)}">${esc(x.name)}</option>`).join("");$(id).disabled=false}function chosen(id){let s=$(id),o=s.options[s.selectedIndex];return o?{code:s.value,name:o.dataset.name||o.textContent}:null}
 (async()=>{try{fill("provinsi",await wilayah("/provinces.json"),"Pilih provinsi")}catch(e){msg("registrationMessage",e.message)}})();
@@ -28,8 +44,22 @@ $("kabupaten").onchange=async()=>{["kecamatan","desa"].forEach(id=>{$(id).disabl
 $("kecamatan").onchange=async()=>{ $("desa").disabled=true;if(!$('kecamatan').value)return;try{fill("desa",await wilayah(`/villages/${encodeURIComponent($('kecamatan').value)}.json`),"Pilih desa/kelurahan/nagari")}catch(e){msg("registrationMessage",e.message)}};
 $("registrationForm").onsubmit=async e=>{e.preventDefault();let p=chosen("provinsi"),k=chosen("kabupaten"),c=chosen("kecamatan"),d=chosen("desa");if(!p||!k||!c||!d)return msg("registrationMessage","Lengkapi pilihan wilayah sampai nagari/desa.");let b=$("submitRegistration");b.disabled=true;try{await db.collection("registrasi_masjid").add({nama:$('nama').value.trim(),alamat:$('alamat').value.trim(),provinsi:p.name,provinsi_kode:p.code,kabupaten:k.name,kabupaten_kode:k.code,kecamatan:c.name,kecamatan_kode:c.code,desa:d.name,desa_kode:d.code,nagari_desa:d.name,nama_ketua:$('nama_ketua').value.trim(),telepon:$('telepon').value.trim(),email_pengurus:$('email_pengurus').value.trim(),status_verifikasi:"menunggu_verifikasi",createdAt:firebase.firestore.FieldValue.serverTimestamp()});msg("registrationMessage","Registrasi berhasil dikirim. Kode masjid dibuat otomatis setelah verifikasi.","success");$('registrationForm').reset();["kabupaten","kecamatan","desa"].forEach(id=>$(id).disabled=true)}catch(err){msg("registrationMessage","Gagal menyimpan: "+(err.code||err.message))}finally{b.disabled=false}};
 const menus=[{id:"registrasi_masuk",name:"Registrasi Masuk"},{id:"masjid",name:"Data Masjid"},{id:"jamaah",name:"Data Jamaah"},{id:"jadwal",name:"Jadwal Salat"},{id:"pengurus",name:"Pengurus Masjid"},{id:"keuangan",name:"Keuangan"},{id:"infak",name:"Infak dan Sedekah"},{id:"bantuan",name:"Bantuan"},{id:"kegiatan",name:"Kegiatan"},{id:"laporan",name:"Laporan"}];
-async function verify(u){const s=await db.collection("users").doc(u.uid).get(),x=s.data()||{};if(!s.exists||x.status!=="aktif"||!["super_admin","admin_masjid"].includes(x.role))throw Error("Akun tidak memiliki peran administrator aktif.");if(x.role==="admin_masjid"&&!x.masjid_id)throw Error("Akun Admin Masjid belum ditautkan ke masjid.");return x}
-$("loginForm").onsubmit=async e=>{e.preventDefault();try{let r=await auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value);let x=await verify(r.user);showAdmin(r.user,x)}catch(err){$('loginMessage').textContent="Login gagal: "+(err.message||err.code);if(auth.currentUser)await auth.signOut()}};
+
+  async function verify(u){const s=await db.collection("users").doc(u.uid).get(),x=s.data()||{};if(!s.exists||x.status!=="aktif"||!["super_admin","admin_masjid"].includes(x.role))throw Error("Akun tidak memiliki peran administrator aktif.");if(x.role==="admin_masjid"&&!x.masjid_id)throw Error("Akun Admin Masjid belum ditautkan ke masjid.");return x}
+$("loginForm").onsubmit=async e=>{
+e.preventDefault();
+try{
+if(!selectedRole)throw Error("Pilih Administrator atau Admin Masjid terlebih dahulu.");
+let r=await auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value);
+let x=await verify(r.user);
+if(x.role!==selectedRole)throw Error("Jenis akun tidak sesuai dengan pilihan.");
+showAdmin(r.user,x);
+}catch(err){
+$('loginMessage').textContent="Login gagal: "+(err.message||err.code);
+if(auth.currentUser)await auth.signOut();
+}
+};
+
 auth.onAuthStateChanged(async u=>{if(!u){admin=null;profile=null;$('loginPanel').classList.remove("hidden");$('appSection').classList.add("hidden");$('logoutBtn').classList.add("hidden");return}try{showAdmin(u,await verify(u))}catch(e){$('loginMessage').textContent=e.message;await auth.signOut()}});
 function showAdmin(u,x){admin=u;profile=x;$('loginPanel').classList.add("hidden");$('appSection').classList.remove("hidden");$('logoutBtn').classList.remove("hidden");$('adminEmail').textContent=u.email||"Administrator";if(x.role==="admin_masjid"){$('dashboardTitle').textContent="Dashboard Admin Masjid";$('adminStats').classList.add("hidden");$('menuPanel').classList.add("hidden");$('recordsPanel').innerHTML='<h2>Profil Masjid Saya</h2><div id="mosqueInfo">Memuat data...</div>';loadMosque()}else{$('dashboardTitle').textContent="Dashboard Administrator";$('adminStats').classList.remove("hidden");$('menuPanel').classList.remove("hidden");$('recordsPanel').classList.remove("hidden");renderMenu();loadAdmin()}}
 async function loadMosque(){try{let s=await db.collection("masjid").doc(profile.masjid_id).get();if(!s.exists)throw Error("Dokumen masjid yang ditautkan tidak ditemukan");let m=s.data()||{};$('mosqueInfo').innerHTML=`<h3>${esc(m.nama||"Masjid")}</h3><p><b>Kode Masjid:</b> ${esc(m.kode_masjid||"Belum ditetapkan")}</p><p><b>Alamat:</b> ${esc(m.alamat||"-")}</p><p><b>Wilayah:</b> ${esc([m.nagari_desa,m.kecamatan,m.kabupaten,m.provinsi].filter(Boolean).join(", ")||"-")}</p><p><b>Ketua:</b> ${esc(m.nama_ketua||"-")}</p><p class="small muted">Akses dibatasi pada masjid yang ditautkan ke akun ini.</p>`}catch(e){$('mosqueInfo').textContent="Data masjid belum dapat dibaca. Security Rules perlu memberi izin get hanya pada dokumen masjid yang terhubung. Detail: "+e.message}}
