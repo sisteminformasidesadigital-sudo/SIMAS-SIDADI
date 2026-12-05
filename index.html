@@ -44,7 +44,19 @@ $("kabupaten").onchange=async()=>{["kecamatan","desa"].forEach(id=>{$(id).disabl
 $("kecamatan").onchange=async()=>{ $("desa").disabled=true;if(!$('kecamatan').value)return;try{fill("desa",await wilayah(`/villages/${encodeURIComponent($('kecamatan').value)}.json`),"Pilih desa/kelurahan/nagari")}catch(e){msg("registrationMessage",e.message)}};
 $("registrationForm").onsubmit=async e=>{e.preventDefault();let p=chosen("provinsi"),k=chosen("kabupaten"),c=chosen("kecamatan"),d=chosen("desa");if(!p||!k||!c||!d)return msg("registrationMessage","Lengkapi pilihan wilayah sampai nagari/desa.");let b=$("submitRegistration");b.disabled=true;try{await db.collection("registrasi_masjid").add({nama:$('nama').value.trim(),alamat:$('alamat').value.trim(),provinsi:p.name,provinsi_kode:p.code,kabupaten:k.name,kabupaten_kode:k.code,kecamatan:c.name,kecamatan_kode:c.code,desa:d.name,desa_kode:d.code,nagari_desa:d.name,nama_ketua:$('nama_ketua').value.trim(),telepon:$('telepon').value.trim(),email_pengurus:$('email_pengurus').value.trim(),status_verifikasi:"menunggu_verifikasi",createdAt:firebase.firestore.FieldValue.serverTimestamp()});msg("registrationMessage","Registrasi berhasil dikirim. Kode masjid dibuat otomatis setelah verifikasi.","success");$('registrationForm').reset();["kabupaten","kecamatan","desa"].forEach(id=>$(id).disabled=true)}catch(err){msg("registrationMessage","Gagal menyimpan: "+(err.code||err.message))}finally{b.disabled=false}};
 const menus=[{id:"registrasi_masuk",name:"Registrasi Masuk"},{id:"masjid",name:"Data Masjid"},{id:"jamaah",name:"Data Jamaah"},{id:"jadwal",name:"Jadwal Salat"},{id:"pengurus",name:"Pengurus Masjid"},{id:"keuangan",name:"Keuangan"},{id:"infak",name:"Infak dan Sedekah"},{id:"bantuan",name:"Bantuan"},{id:"kegiatan",name:"Kegiatan"},{id:"laporan",name:"Laporan"}];
+$('chooseSuper').onclick=()=>{
+  selectedRole='super_admin';
+  $('loginForm').classList.remove('hidden');
+  $('loginHint').textContent='Login sebagai Administrator';
+  $('loginMessage').textContent='';
+};
 
+$('chooseMosque').onclick=()=>{
+  selectedRole='admin_masjid';
+  $('loginForm').classList.remove('hidden');
+  $('loginHint').textContent='Login sebagai Admin Masjid';
+  $('loginMessage').textContent='';
+};
   async function verify(u){const s=await db.collection("users").doc(u.uid).get(),x=s.data()||{};if(!s.exists||x.status!=="aktif"||!["super_admin","admin_masjid"].includes(x.role))throw Error("Akun tidak memiliki peran administrator aktif.");if(x.role==="admin_masjid"&&!x.masjid_id)throw Error("Akun Admin Masjid belum ditautkan ke masjid.");return x}
 $("loginForm").onsubmit=async e=>{
 e.preventDefault();
